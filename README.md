@@ -6,6 +6,10 @@ A simple meditation timer app for Android, created by **Yuri Leikind**.
 
 Sati Timer is a minimalist meditation app designed to provide a peaceful and distraction-free meditation experience.
 
+## Screenshots
+
+<img src="docs/1.png" width="300" alt="Screenshot 1"> <img src="docs/2.png" width="300" alt="Screenshot 2"> <img src="docs/3.png" width="300" alt="Screenshot 3">
+
 
 ## Android Compatibility
 
