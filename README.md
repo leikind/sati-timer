@@ -13,13 +13,13 @@ Sati Timer is a minimalist meditation app designed to provide a peaceful and dis
 
 ## Android Compatibility
 
-This app is built for **Android 15+ (API level 35)**.
+This app is built for **Android 8.0+ (API level 26 and above)**.
 
 ## Building
 
 To build this project:
 
-1. Ensure you have Android SDK with API 35+ installed
+1. Ensure you have Android SDK with API 26+ installed
 2. Clone the repository
 3. Run: `./gradlew assembleDebug`
 4. Install: `./gradlew installDebug`
