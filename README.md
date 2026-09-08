@@ -26,13 +26,18 @@ To build this project:
 
 Or use the convenient scripts in `./scripts/`:
 
+## Version
+
+Current version: **1.0** — see [CHANGELOG.md](CHANGELOG.md).
+
 ## License
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+This project is licensed under the [PolyForm Noncommercial License 1.0.0](LICENSE.md): you may use,
+modify and share it for noncommercial purposes only.
 
 ## Copyright
 
-© 2025 Yuri Leikind. All rights reserved.
+© 2025 Yuri Leikind.
 
 ---
 
