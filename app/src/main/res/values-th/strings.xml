@@ -35,5 +35,9 @@
     <string name="hours">ชั่วโมง</string>
     <string name="minute">นาที</string>
     <string name="minutes">นาที</string>
-    <string name="copyright">© 2025 Yuri Leikind สงวนลิขสิทธิ์</string>
+    <string name="about">เกี่ยวกับ</string>
+    <string name="version_n">เวอร์ชัน %1$s</string>
+    <string name="made_by">สร้างโดย %1$s · %2$s</string>
+    <string name="licensed_under">สัญญาอนุญาต: PolyForm Noncommercial License 1.0.0</string>
+    <string name="close">ปิด</string>
 </resources>

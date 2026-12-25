@@ -35,5 +35,9 @@
     <string name="hours">годин</string>
     <string name="minute">хвилина</string>
     <string name="minutes">хвилин</string>
-    <string name="copyright">© 2025 Юрій Лейкінд. Усі права захищено.</string>
+    <string name="about">Про застосунок</string>
+    <string name="version_n">Версія %1$s</string>
+    <string name="made_by">Автор: %1$s · %2$s</string>
+    <string name="licensed_under">Ліцензія: PolyForm Noncommercial License 1.0.0</string>
+    <string name="close">Закрити</string>
 </resources>

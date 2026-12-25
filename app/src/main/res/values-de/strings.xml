@@ -35,5 +35,9 @@
     <string name="hours">Stunden</string>
     <string name="minute">Minute</string>
     <string name="minutes">Minuten</string>
-    <string name="copyright">© 2025 Yuri Leikind. Alle Rechte vorbehalten.</string>
+    <string name="about">Über</string>
+    <string name="version_n">Version %1$s</string>
+    <string name="made_by">Entwickelt von %1$s · %2$s</string>
+    <string name="licensed_under">Lizenziert unter der PolyForm Noncommercial License 1.0.0</string>
+    <string name="close">Schließen</string>
 </resources>

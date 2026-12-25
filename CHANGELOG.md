@@ -7,6 +7,8 @@
   continues when the screen rotates
 - The screen scrolls when the window is too low to show everything
 - Fix a crash after leaving the app when no meditation is running
+- Add an About screen with the version, the author and the license
+- The copyright holder and publisher is Profy CommV
 - Remove the MIT license headers from the source files: `LICENSE.md` covers the whole project
 - Replace the `scripts/` folder with `bin/install-phone`, `bin/run-emulator`, `bin/test` and
   `bin/release`, and sign the release build with the upload key

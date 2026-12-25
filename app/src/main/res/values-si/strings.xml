@@ -35,5 +35,9 @@
     <string name="hours">පැය</string>
     <string name="minute">මිනිත්තුව</string>
     <string name="minutes">මිනිත්තු</string>
-    <string name="copyright">© 2025 Yuri Leikind. සියලු හිමිකම් ඇවිරිණි.</string>
+    <string name="about">පිළිබඳ</string>
+    <string name="version_n">අනුවාදය %1$s</string>
+    <string name="made_by">නිර්මාණය: %1$s · %2$s</string>
+    <string name="licensed_under">බලපත්‍රය: PolyForm Noncommercial License 1.0.0</string>
+    <string name="close">වසන්න</string>
 </resources>

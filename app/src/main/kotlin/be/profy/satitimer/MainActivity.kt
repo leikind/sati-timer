@@ -13,6 +13,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -55,6 +56,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -228,6 +230,7 @@ fun SatiTimerScreen(modifier: Modifier = Modifier, getTimerService: () -> SatiTi
   var serviceState by remember { mutableStateOf(TimerServiceState()) }
   var showDurationPicker by remember { mutableStateOf(false) }
   var showResetDialog by remember { mutableStateOf(false) }
+  var aboutOpen by rememberSaveable { mutableStateOf(false) }
 
   val context = LocalContext.current
   val repository = remember { MeditationRepository(context) }
@@ -281,9 +284,20 @@ fun SatiTimerScreen(modifier: Modifier = Modifier, getTimerService: () -> SatiTi
     }
   }
 
+  if (aboutOpen) {
+    Surface(modifier = modifier.fillMaxSize(), color = Color(0xFF1A120B)) {
+      AboutScreen(onClose = { aboutOpen = false })
+    }
+    return
+  }
+
   Surface(modifier = modifier.fillMaxSize(), color = Color(0xFF1A120B)) {
     Column(
-            modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
+            modifier =
+                    Modifier.fillMaxSize()
+                            .padding(bottom = 40.dp)
+                            .verticalScroll(rememberScrollState())
+                            .padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
     ) {
@@ -503,6 +517,19 @@ fun SatiTimerScreen(modifier: Modifier = Modifier, getTimerService: () -> SatiTi
                   }
           )
         }
+      }
+    }
+
+    if (serviceState.timerState == TimerState.STOPPED) {
+      Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
+        Text(
+                text = stringResource(R.string.about),
+                fontSize = 12.sp,
+                color = Color(0xFFE3C170).copy(alpha = 0.8f),
+                modifier =
+                        Modifier.clickable { aboutOpen = true }
+                                .padding(horizontal = 16.dp, vertical = 12.dp)
+        )
       }
     }
   }

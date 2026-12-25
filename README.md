@@ -1,6 +1,6 @@
 # Sati Timer
 
-A simple meditation timer app for Android, created by **Yuri Leikind**.
+A simple meditation timer app for Android.
 
 ## About
 
@@ -73,11 +73,9 @@ Current version: **1.1** — see [CHANGELOG.md](CHANGELOG.md).
 ## License
 
 This project is licensed under the [PolyForm Noncommercial License 1.0.0](LICENSE.md): you may use,
-modify and share it for noncommercial purposes only.
+modify and share it for noncommercial purposes only. Copyright (c) 2025 Profy CommV.
 
-## Copyright
-
-© 2025 Yuri Leikind.
+Made by Yuri Leikind, published by Profy CommV (<http://profy.be>).
 
 ---
 

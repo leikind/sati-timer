@@ -35,5 +35,9 @@
     <string name="hours">နာရီများ</string>
     <string name="minute">မိနစ်</string>
     <string name="minutes">မိနစ်များ</string>
-    <string name="copyright">© ၂၀၂၅ Yuri Leikind. မူပိုင်ခွင့်များကိုလုံးဝကြီးစိုးသည်။</string>
+    <string name="about">အကြောင်း</string>
+    <string name="version_n">ဗားရှင်း %1$s</string>
+    <string name="made_by">ဖန်တီးသူ %1$s · %2$s</string>
+    <string name="licensed_under">လိုင်စင်: PolyForm Noncommercial License 1.0.0</string>
+    <string name="close">ပိတ်ရန်</string>
 </resources>

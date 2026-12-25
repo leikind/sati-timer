@@ -35,5 +35,9 @@
     <string name="hours">гадзін</string>
     <string name="minute">хвіліна</string>
     <string name="minutes">хвілін</string>
-    <string name="copyright">© 2025 Юрый Лейкінд. Усе правы абаронены.</string>
+    <string name="about">Пра праграму</string>
+    <string name="version_n">Версія %1$s</string>
+    <string name="made_by">Аўтар: %1$s · %2$s</string>
+    <string name="licensed_under">Ліцэнзія: PolyForm Noncommercial License 1.0.0</string>
+    <string name="close">Закрыць</string>
 </resources>

@@ -19,10 +19,9 @@
         android:theme="@style/Theme.SatiTimer"
         tools:targetApi="31">
 
-        <!-- Copyright metadata -->
         <meta-data
             android:name="copyright"
-            android:value="© 2025 Yuri Leikind. All rights reserved." />
+            android:value="© 2025 Profy CommV" />
         <activity
             android:name=".MainActivity"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout"
