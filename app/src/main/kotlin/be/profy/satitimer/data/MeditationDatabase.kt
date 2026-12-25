@@ -10,20 +10,20 @@ abstract class MeditationDatabase : RoomDatabase() {
     abstract fun meditationSessionDao(): MeditationSessionDao
 
     companion object {
-        @Volatile private var INSTANCE: MeditationDatabase? = null
+        @Volatile private var instance: MeditationDatabase? = null
 
         fun getDatabase(context: Context): MeditationDatabase =
-            INSTANCE
+            instance
                 ?: synchronized(this) {
-                    val instance =
+                    val database =
                         Room
                             .databaseBuilder(
                                 context.applicationContext,
                                 MeditationDatabase::class.java,
                                 "meditation_database",
                             ).build()
-                    INSTANCE = instance
-                    instance
+                    instance = database
+                    database
                 }
     }
 }

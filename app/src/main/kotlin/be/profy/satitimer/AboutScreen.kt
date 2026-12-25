@@ -25,13 +25,16 @@ private const val PUBLISHER = "Profy CommV"
 private const val WEBSITE = "http://profy.be"
 
 @Composable
-fun AboutScreen(onClose: () -> Unit) {
+fun AboutScreen(
+    onClose: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val ink = Color(0xFFE3C170)
     val secondaryInk = ink.copy(alpha = 0.8f)
     val uriHandler = LocalUriHandler.current
     BackHandler(onBack = onClose)
     Column(
-        modifier = Modifier.fillMaxSize().padding(24.dp),
+        modifier = modifier.fillMaxSize().padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Text(

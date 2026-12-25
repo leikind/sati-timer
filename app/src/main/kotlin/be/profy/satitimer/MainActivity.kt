@@ -58,6 +58,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -277,10 +278,12 @@ fun SatiTimerScreen(
         }
     }
 
+    val currentGetTimerService by rememberUpdatedState(getTimerService)
+
     // Observe service state
     LaunchedEffect(Unit) {
         while (true) {
-            val service = getTimerService()
+            val service = currentGetTimerService()
             if (service != null) {
                 // Collect state from service
                 service.state.collect { state ->
@@ -436,7 +439,7 @@ fun SatiTimerScreen(
             if (showDurationPicker) {
                 DurationPickerDialog(
                     currentDurations = recentDurations,
-                    onDurationSelected = { durationMinutes ->
+                    onDurationSelect = { durationMinutes ->
                         val durationSeconds = durationMinutes * 60
                         timeInSeconds = durationSeconds
                         // For new custom durations, immediately add to MRU queue
@@ -583,10 +586,11 @@ fun TimeButton(
     text: String,
     isSelected: Boolean,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     Button(
         onClick = onClick,
-        modifier = Modifier.width(88.dp),
+        modifier = modifier.width(88.dp),
         colors =
             if (isSelected) {
                 ButtonDefaults.buttonColors(
@@ -611,7 +615,7 @@ fun TimeButton(
 @Composable
 fun DurationPickerDialog(
     currentDurations: List<Int>,
-    onDurationSelected: (Int) -> Unit,
+    onDurationSelect: (Int) -> Unit,
     onDismiss: () -> Unit,
 ) {
     var selectedDuration by remember { mutableIntStateOf(20) }
@@ -689,7 +693,7 @@ fun DurationPickerDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = { onDurationSelected(selectedDuration) }) {
+            TextButton(onClick = { onDurationSelect(selectedDuration) }) {
                 Text(text = "Add", color = Color(0xFFE7C469), fontWeight = FontWeight.Bold)
             }
         },
@@ -729,15 +733,8 @@ fun formatTotalTime(
             if (minutes > 0) append(" ")
         }
         if (minutes > 0) {
-            append(
-                "$minutes ${if (minutes == 1) {
-                    context.getString(
-                        R.string.minute,
-                    )
-                } else {
-                    context.getString(R.string.minutes)
-                }}",
-            )
+            val unit = if (minutes == 1) R.string.minute else R.string.minutes
+            append("$minutes ${context.getString(unit)}")
         }
     }
 }
