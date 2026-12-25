@@ -1,97 +1,98 @@
 import java.util.Properties
 
 plugins {
-  alias(libs.plugins.android.application)
-  alias(libs.plugins.kotlin.compose)
-  alias(libs.plugins.ksp)
-  alias(libs.plugins.ktlint)
+    alias(libs.plugins.android.application)
+    alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.ksp)
+    alias(libs.plugins.ktlint)
 }
 
-val keystoreProperties = Properties().apply {
-  val file = rootProject.file("keystore.properties")
-  if (file.exists()) file.inputStream().use { load(it) }
-}
+val keystoreProperties =
+    Properties().apply {
+        val file = rootProject.file("keystore.properties")
+        if (file.exists()) file.inputStream().use { load(it) }
+    }
 
 android {
-  namespace = "be.profy.satitimer"
-  compileSdk {
-    version = release(37) { minorApiLevel = 2 }
-  }
-
-  defaultConfig {
-    applicationId = "be.profy.satitimer"
-    minSdk = 26
-    targetSdk = 37
-    versionCode = 2
-    versionName = "1.1"
-  }
-
-  signingConfigs {
-    create("release") {
-      keystoreProperties.getProperty("storeFile")?.let {
-        storeFile = file(it.replaceFirst("~", System.getProperty("user.home")))
-      }
-      storePassword = keystoreProperties.getProperty("storePassword")
-      keyAlias = keystoreProperties.getProperty("keyAlias")
-      keyPassword = keystoreProperties.getProperty("keyPassword")
+    namespace = "be.profy.satitimer"
+    compileSdk {
+        version = release(37) { minorApiLevel = 2 }
     }
-  }
 
-  buildTypes {
-    release {
-      signingConfig = signingConfigs.getByName("release")
-      isMinifyEnabled = false
-      proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+    defaultConfig {
+        applicationId = "be.profy.satitimer"
+        minSdk = 26
+        targetSdk = 37
+        versionCode = 2
+        versionName = "1.1"
     }
-  }
 
-  compileOptions {
-    sourceCompatibility = JavaVersion.VERSION_21
-    targetCompatibility = JavaVersion.VERSION_21
-  }
+    signingConfigs {
+        create("release") {
+            keystoreProperties.getProperty("storeFile")?.let {
+                storeFile = file(it.replaceFirst("~", System.getProperty("user.home")))
+            }
+            storePassword = keystoreProperties.getProperty("storePassword")
+            keyAlias = keystoreProperties.getProperty("keyAlias")
+            keyPassword = keystoreProperties.getProperty("keyPassword")
+        }
+    }
 
-  buildFeatures {
-    compose = true
-    buildConfig = true
-  }
+    buildTypes {
+        release {
+            signingConfig = signingConfigs.getByName("release")
+            isMinifyEnabled = false
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+        }
+    }
 
-  packaging { resources { excludes += "/META-INF/{AL2.0,LGPL2.1}" } }
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_21
+        targetCompatibility = JavaVersion.VERSION_21
+    }
+
+    buildFeatures {
+        compose = true
+        buildConfig = true
+    }
+
+    packaging { resources { excludes += "/META-INF/{AL2.0,LGPL2.1}" } }
 }
 
 dependencies {
-  implementation(libs.androidx.core.ktx)
-  implementation(libs.androidx.lifecycle.runtime.ktx)
-  implementation(libs.androidx.activity.compose)
-  implementation(libs.androidx.appcompat)
+    implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.lifecycle.runtime.ktx)
+    implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.appcompat)
 
-  implementation(platform(libs.compose.bom))
-  implementation(libs.compose.ui)
-  implementation(libs.compose.ui.graphics)
-  implementation(libs.compose.ui.tooling.preview)
-  implementation(libs.compose.material3)
-  implementation(libs.compose.material.icons.extended)
+    implementation(platform(libs.compose.bom))
+    implementation(libs.compose.ui)
+    implementation(libs.compose.ui.graphics)
+    implementation(libs.compose.ui.tooling.preview)
+    implementation(libs.compose.material3)
+    implementation(libs.compose.material.icons.extended)
 
-  // DataStore for preferences
-  implementation(libs.androidx.datastore.preferences)
-  
-  // Room database
-  implementation(libs.androidx.room.runtime)
-  implementation(libs.androidx.room.ktx)
-  ksp(libs.androidx.room.compiler)
+    // DataStore for preferences
+    implementation(libs.androidx.datastore.preferences)
 
-  implementation(libs.androidx.navigation.compose)
+    // Room database
+    implementation(libs.androidx.room.runtime)
+    implementation(libs.androidx.room.ktx)
+    ksp(libs.androidx.room.compiler)
 
-  testImplementation(libs.junit)
+    implementation(libs.androidx.navigation.compose)
 
-  ktlintRuleset(libs.compose.rules.ktlint)
+    testImplementation(libs.junit)
 
-  debugImplementation(libs.compose.ui.tooling)
+    ktlintRuleset(libs.compose.rules.ktlint)
+
+    debugImplementation(libs.compose.ui.tooling)
 }
 
 ktlint {
-  version.set(libs.versions.ktlint)
+    version.set(libs.versions.ktlint)
 }
 
 tasks.matching { it.name in setOf("assembleDebug", "assembleRelease", "bundleRelease", "installDebug") }.configureEach {
-  dependsOn("testDebugUnitTest")
+    dependsOn("testDebugUnitTest")
 }

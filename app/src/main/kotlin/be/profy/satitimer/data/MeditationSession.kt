@@ -6,8 +6,8 @@ import java.util.UUID
 
 @Entity(tableName = "meditation_sessions")
 data class MeditationSession(
-        @PrimaryKey val id: String = UUID.randomUUID().toString(),
-        val durationSeconds: Int,
-        val startTimestamp: Long,
-        val endTimestamp: Long
+    @PrimaryKey val id: String = UUID.randomUUID().toString(),
+    val durationSeconds: Int,
+    val startTimestamp: Long,
+    val endTimestamp: Long,
 )
