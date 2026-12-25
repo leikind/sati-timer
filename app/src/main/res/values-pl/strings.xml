@@ -11,6 +11,7 @@
     <string name="paused">Pauza</string>
     <string name="start">Start</string>
     <string name="stop">Stop</string>
+    <string name="pause">Pauza</string>
     <string name="resume">Wznów</string>
     <string name="twenty_minutes">20 min</string>
     <string name="thirty_minutes">30 min</string>

@@ -21,6 +21,7 @@ import be.profy.satitimer.core.Finished
 import be.profy.satitimer.core.Meditating
 import be.profy.satitimer.core.PREPARATION_SECONDS
 import be.profy.satitimer.core.Preparing
+import be.profy.satitimer.core.SessionPosition
 import be.profy.satitimer.core.TimerClock
 import be.profy.satitimer.core.sessionPosition
 import be.profy.satitimer.data.MeditationRepository
@@ -283,7 +284,8 @@ class SatiTimerService : Service() {
 
   fun pauseTimer() {
     android.util.Log.d("SatiTimer", "pauseTimer called, current state: $currentState")
-    if (currentState == TimerState.RUNNING) {
+    // While the final gong plays, the session is over but not saved yet.
+    if (currentState == TimerState.RUNNING && position() != Finished) {
       timerJob?.cancel()
       clock = clock.pause(SystemClock.elapsedRealtime())
       wakeLock?.release()
@@ -311,28 +313,30 @@ class SatiTimerService : Service() {
     wakeLock?.acquire(sessionMs - elapsedMs + WAKE_LOCK_MARGIN_MS)
   }
 
+  private fun position(): SessionPosition =
+          sessionPosition(
+                  preparationMs = PREPARATION_SECONDS * 1000L,
+                  meditationMs = _state.value.totalTime * 1000L,
+                  elapsedMs = clock.elapsed(SystemClock.elapsedRealtime())
+          )
+
   private fun startTimerCountdown() {
     android.util.Log.d("SatiTimer", "startTimerCountdown called")
-    val preparationMs = PREPARATION_SECONDS * 1000L
-    val meditationMs = _state.value.totalTime * 1000L
-
     timerJob =
             serviceScope.launch {
               while (true) {
-                val elapsedMs = clock.elapsed(SystemClock.elapsedRealtime())
-                when (val position = sessionPosition(preparationMs, meditationMs, elapsedMs)) {
+                when (val position = position()) {
                   is Preparing -> {
-                    _state.value = _state.value.copy(preparationTime = position.secondsLeft)
-                    updateNotification()
+                    show(_state.value.copy(preparationTime = position.secondsLeft))
                   }
                   is Meditating -> {
                     if (currentState == TimerState.PREPARING) playGong()
-                    _state.value =
+                    show(
                             _state.value.copy(
                                     timerState = TimerState.RUNNING,
                                     remainingTime = position.secondsLeft
                             )
-                    updateNotification()
+                    )
                   }
                   Finished -> {
                     finishSession()
@@ -342,6 +346,13 @@ class SatiTimerService : Service() {
                 delay(100L)
               }
             }
+  }
+
+  private fun show(state: TimerServiceState) {
+    // Android drops notification updates above about 5 per second, also the one for a pause.
+    if (state == _state.value) return
+    _state.value = state
+    updateNotification()
   }
 
   private suspend fun finishSession() {
@@ -389,15 +400,6 @@ class SatiTimerService : Service() {
                     PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
 
-    val stopIntent = Intent(this, SatiTimerService::class.java).apply { action = ACTION_STOP_TIMER }
-    val stopPendingIntent =
-            PendingIntent.getService(
-                    this,
-                    0,
-                    stopIntent,
-                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-            )
-
     val contentText =
             when (state.timerState) {
               TimerState.PREPARING ->
@@ -417,10 +419,27 @@ class SatiTimerService : Service() {
                     .setContentText(contentText)
                     .setSmallIcon(android.R.drawable.ic_dialog_info)
                     .setContentIntent(pendingIntent)
+                    .apply {
+                      when (state.timerState) {
+                        TimerState.RUNNING ->
+                                addAction(
+                                        android.R.drawable.ic_media_pause,
+                                        getString(R.string.pause),
+                                        serviceIntent(ACTION_PAUSE_TIMER)
+                                )
+                        TimerState.PAUSED ->
+                                addAction(
+                                        android.R.drawable.ic_media_play,
+                                        getString(R.string.resume),
+                                        serviceIntent(ACTION_RESUME_TIMER)
+                                )
+                        else -> {}
+                      }
+                    }
                     .addAction(
-                            android.R.drawable.ic_media_pause,
+                            android.R.drawable.ic_menu_close_clear_cancel,
                             getString(R.string.stop),
-                            stopPendingIntent
+                            serviceIntent(ACTION_STOP_TIMER)
                     )
                     .setOngoing(true)
                     .setSilent(true)
@@ -430,6 +449,14 @@ class SatiTimerService : Service() {
     android.util.Log.d("SatiTimer", "Notification created successfully")
     return notification
   }
+
+  private fun serviceIntent(timerAction: String): PendingIntent =
+          PendingIntent.getService(
+                  this,
+                  0,
+                  Intent(this, SatiTimerService::class.java).apply { action = timerAction },
+                  PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+          )
 
   private fun updateNotification() {
     android.util.Log.d("SatiTimer", "updateNotification called")

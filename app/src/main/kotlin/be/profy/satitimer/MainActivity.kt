@@ -35,6 +35,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AddCircleOutline
+import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material3.AlertDialog
@@ -63,6 +64,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -314,7 +316,9 @@ fun SatiTimerScreen(modifier: Modifier = Modifier, getTimerService: () -> SatiTi
       // Timer Display Card with Progress
       Box(modifier = Modifier.size(280.dp), contentAlignment = Alignment.Center) {
         // Progress visualization (only during meditation)
-        if (serviceState.timerState == TimerState.RUNNING) {
+        if (serviceState.timerState == TimerState.RUNNING ||
+                        serviceState.timerState == TimerState.PAUSED
+        ) {
           val progress =
                   if (serviceState.totalTime > 0) {
                     1f - (serviceState.remainingTime.toFloat() / serviceState.totalTime.toFloat())
@@ -426,12 +430,10 @@ fun SatiTimerScreen(modifier: Modifier = Modifier, getTimerService: () -> SatiTi
 
       Spacer(modifier = Modifier.height(32.dp))
 
-      // Control Button - Circular design to match theme
-      Surface(
-              onClick = {
-                val service = getTimerService()
-                when (serviceState.timerState) {
-                  TimerState.STOPPED -> {
+      Row(horizontalArrangement = Arrangement.spacedBy(32.dp)) {
+        when (serviceState.timerState) {
+          TimerState.STOPPED ->
+                  ControlButton(Icons.Default.PlayArrow, stringResource(R.string.start)) {
                     // Add selected duration to MRU queue and start session tracking
                     coroutineScope.launch {
                       repository.addRecentDuration(timeInSeconds)
@@ -439,6 +441,7 @@ fun SatiTimerScreen(modifier: Modifier = Modifier, getTimerService: () -> SatiTi
                     }
 
                     // Start the service if not running, or call startTimer if already running
+                    val service = getTimerService()
                     if (service == null) {
                       val intent =
                               Intent(context, SatiTimerService::class.java).apply {
@@ -450,38 +453,20 @@ fun SatiTimerScreen(modifier: Modifier = Modifier, getTimerService: () -> SatiTi
                       service.startTimer(timeInSeconds)
                     }
                   }
-                  TimerState.PREPARING, TimerState.RUNNING -> {
-                    service?.stopTimer()
+          TimerState.PREPARING -> {}
+          TimerState.RUNNING ->
+                  ControlButton(Icons.Default.Pause, stringResource(R.string.pause)) {
+                    getTimerService()?.pauseTimer()
                   }
-                  TimerState.PAUSED -> {
-                    service?.resumeTimer()
+          TimerState.PAUSED ->
+                  ControlButton(Icons.Default.PlayArrow, stringResource(R.string.resume)) {
+                    getTimerService()?.resumeTimer()
                   }
-                }
-              },
-              modifier = Modifier.size(80.dp),
-              shape = CircleShape,
-              color = Color(0xFFE7C469),
-              shadowElevation = 8.dp
-      ) {
-        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-          Icon(
-                  imageVector =
-                          if (serviceState.timerState == TimerState.RUNNING ||
-                                          serviceState.timerState == TimerState.PREPARING
-                          ) {
-                            Icons.Default.Stop
-                          } else {
-                            Icons.Default.PlayArrow
-                          },
-                  contentDescription =
-                          if (serviceState.timerState == TimerState.RUNNING ||
-                                          serviceState.timerState == TimerState.PREPARING
-                          )
-                                  stringResource(R.string.stop)
-                          else stringResource(R.string.start),
-                  modifier = Modifier.size(32.dp),
-                  tint = Color(0xFF1A120B)
-          )
+        }
+        if (serviceState.timerState != TimerState.STOPPED) {
+          ControlButton(Icons.Default.Stop, stringResource(R.string.stop)) {
+            getTimerService()?.stopTimer()
+          }
         }
       }
 
@@ -539,6 +524,26 @@ fun SatiTimerScreen(modifier: Modifier = Modifier, getTimerService: () -> SatiTi
                                 .padding(horizontal = 16.dp, vertical = 12.dp)
         )
       }
+    }
+  }
+}
+
+@Composable
+private fun ControlButton(icon: ImageVector, description: String, onClick: () -> Unit) {
+  Surface(
+          onClick = onClick,
+          modifier = Modifier.size(80.dp),
+          shape = CircleShape,
+          color = Color(0xFFE7C469),
+          shadowElevation = 8.dp
+  ) {
+    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+      Icon(
+              imageVector = icon,
+              contentDescription = description,
+              modifier = Modifier.size(32.dp),
+              tint = Color(0xFF1A120B)
+      )
     }
   }
 }

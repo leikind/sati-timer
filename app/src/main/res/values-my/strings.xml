@@ -11,6 +11,7 @@
     <string name="paused">ခဏရပ်ထား</string>
     <string name="start">စတင်</string>
     <string name="stop">ရပ်</string>
+    <string name="pause">ခဏရပ်</string>
     <string name="resume">ဆက်လုပ်</string>
     <string name="twenty_minutes">၂၀ မိနစ်</string>
     <string name="thirty_minutes">၃၀ မိနစ်</string>

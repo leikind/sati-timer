@@ -8,7 +8,7 @@
 - The screen scrolls when the window is too low to show everything
 - Fix a crash after leaving the app when no meditation is running
 - Fix the meditation ending when the phone switches between light and dark theme
-- Fix a paused meditation starting again from the full time when it is resumed
+- Pause and resume a meditation, on the screen and in the notification
 - The meditation ends on time when the clock of the phone changes; the preparation lasts the full
   10 seconds
 - Pause the audio of other apps when a meditation starts

@@ -11,6 +11,7 @@
     <string name="paused">หยุดชั่วคราว</string>
     <string name="start">เริ่ม</string>
     <string name="stop">หยุด</string>
+    <string name="pause">หยุดชั่วคราว</string>
     <string name="resume">ต่อ</string>
     <string name="twenty_minutes">20 นาที</string>
     <string name="thirty_minutes">30 นาที</string>

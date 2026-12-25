@@ -11,6 +11,7 @@
     <string name="paused">Приостановлено</string>
     <string name="start">Начать</string>
     <string name="stop">Остановить</string>
+    <string name="pause">Пауза</string>
     <string name="resume">Продолжить</string>
     <string name="twenty_minutes">20 мин</string>
     <string name="thirty_minutes">30 мин</string>

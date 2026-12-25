@@ -11,6 +11,7 @@
     <string name="paused">Gepauzeerd</string>
     <string name="start">Start</string>
     <string name="stop">Stop</string>
+    <string name="pause">Pauze</string>
     <string name="resume">Hervatten</string>
     <string name="twenty_minutes">20 min</string>
     <string name="thirty_minutes">30 min</string>

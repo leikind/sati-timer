@@ -11,6 +11,7 @@
     <string name="paused">නැවත්වූ</string>
     <string name="start">ආරම්භ කරන්න</string>
     <string name="stop">නවත්වන්න</string>
+    <string name="pause">විරාමය</string>
     <string name="resume">නැවත ආරම්භ කරන්න</string>
     <string name="twenty_minutes">මිනිත්තු 20</string>
     <string name="thirty_minutes">මිනිත්තු 30</string>
