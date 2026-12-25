@@ -7,6 +7,7 @@
   continues when the screen rotates
 - The screen scrolls when the window is too low to show everything
 - Fix a crash after leaving the app when no meditation is running
+- Remove the MIT license headers from the source files: `LICENSE.md` covers the whole project
 - Build with Gradle 9.9.4, Android Gradle Plugin 9.5.3 and Kotlin 2.5.0, and update all libraries
 
 ## 1.0 - 2026-09-08
