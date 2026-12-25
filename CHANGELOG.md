@@ -7,6 +7,7 @@
   continues when the screen rotates
 - The screen scrolls when the window is too low to show everything
 - Fix a crash after leaving the app when no meditation is running
+- Fix the meditation ending when the phone switches between light and dark theme
 - Add an About screen with the version, the author and the license
 - The copyright holder and publisher is Profy CommV
 - Remove the MIT license headers from the source files: `LICENSE.md` covers the whole project

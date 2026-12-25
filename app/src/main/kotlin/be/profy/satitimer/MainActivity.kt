@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.ServiceConnection
 import android.content.pm.PackageManager
+import android.content.res.Configuration
 import android.os.Build
 import android.os.Bundle
 import android.os.IBinder
@@ -131,6 +132,12 @@ class MainActivity : ComponentActivity() {
         }
       }
     }
+  }
+
+  override fun onConfigurationChanged(newConfig: Configuration) {
+    super.onConfigurationChanged(newConfig)
+    // The system bar icons keep the colours of the old theme until this runs again.
+    enableEdgeToEdge()
   }
 
   override fun onStart() {
