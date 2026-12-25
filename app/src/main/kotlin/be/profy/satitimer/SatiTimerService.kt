@@ -18,6 +18,7 @@ import android.os.PowerManager
 import android.os.SystemClock
 import androidx.core.app.NotificationCompat
 import be.profy.satitimer.core.Finished
+import be.profy.satitimer.core.MS_PER_SECOND
 import be.profy.satitimer.core.Meditating
 import be.profy.satitimer.core.PREPARATION_SECONDS
 import be.profy.satitimer.core.Preparing
@@ -34,11 +35,13 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
+private const val DEFAULT_DURATION_SECONDS = 1200
+
 data class TimerServiceState(
     val timerState: TimerState = TimerState.STOPPED,
-    val remainingTime: Int = 1200,
+    val remainingTime: Int = DEFAULT_DURATION_SECONDS,
     val preparationTime: Int = PREPARATION_SECONDS,
-    val totalTime: Int = 1200,
+    val totalTime: Int = DEFAULT_DURATION_SECONDS,
 )
 
 class SatiTimerService : Service() {
@@ -61,6 +64,8 @@ class SatiTimerService : Service() {
         const val EXTRA_TOTAL_TIME = "total_time"
 
         private const val WAKE_LOCK_MARGIN_MS = 5_000L
+        private const val TICK_MS = 100L
+        private const val GONG_MS = 2_000L
     }
 
     private val binder = LocalBinder()
@@ -112,7 +117,7 @@ class SatiTimerService : Service() {
         )
         when (intent?.action) {
             ACTION_START_TIMER -> {
-                val duration = intent.getIntExtra(EXTRA_DURATION, 1200)
+                val duration = intent.getIntExtra(EXTRA_DURATION, DEFAULT_DURATION_SECONDS)
                 android.util.Log.d("SatiTimer", "Starting timer for $duration seconds")
                 startTimer(duration)
             }
@@ -173,7 +178,7 @@ class SatiTimerService : Service() {
         try {
             mediaPlayer = MediaPlayer.create(this, R.raw.gong)
         } catch (e: Exception) {
-            e.printStackTrace()
+            android.util.Log.e("SatiTimer", "Failed to load the gong", e)
         }
     }
 
@@ -275,7 +280,7 @@ class SatiTimerService : Service() {
         startTimerCountdown()
     }
 
-    fun stopTimer(completed: Boolean = false) {
+    fun stopTimer() {
         timerJob?.cancel()
         _state.value =
             _state.value.copy(
@@ -317,14 +322,14 @@ class SatiTimerService : Service() {
 
     private fun holdWakeLock() {
         val elapsedMs = clock.elapsed(SystemClock.elapsedRealtime())
-        val sessionMs = (PREPARATION_SECONDS + _state.value.totalTime) * 1000L
+        val sessionMs = (PREPARATION_SECONDS + _state.value.totalTime) * MS_PER_SECOND
         wakeLock?.acquire(sessionMs - elapsedMs + WAKE_LOCK_MARGIN_MS)
     }
 
     private fun position(): SessionPosition =
         sessionPosition(
-            preparationMs = PREPARATION_SECONDS * 1000L,
-            meditationMs = _state.value.totalTime * 1000L,
+            preparationMs = PREPARATION_SECONDS * MS_PER_SECOND,
+            meditationMs = _state.value.totalTime * MS_PER_SECOND,
             elapsedMs = clock.elapsed(SystemClock.elapsedRealtime()),
         )
 
@@ -353,7 +358,7 @@ class SatiTimerService : Service() {
                             break
                         }
                     }
-                    delay(100L)
+                    delay(TICK_MS)
                 }
             }
     }
@@ -368,7 +373,7 @@ class SatiTimerService : Service() {
     private suspend fun finishSession() {
         android.util.Log.d("SatiTimerService", "Timer finished, playing gong")
         playGong()
-        delay(2000L) // Give time for gong to play
+        delay(GONG_MS)
 
         val actualDuration = _state.value.totalTime
         android.util.Log.d(
@@ -377,7 +382,7 @@ class SatiTimerService : Service() {
         )
         CoroutineScope(Dispatchers.IO).launch { meditationRepository.completeSession(actualDuration) }
 
-        stopTimer(true)
+        stopTimer()
     }
 
     private fun playGong() {
@@ -390,7 +395,7 @@ class SatiTimerService : Service() {
                 player.start()
             }
         } catch (e: Exception) {
-            e.printStackTrace()
+            android.util.Log.e("SatiTimer", "Failed to play the gong", e)
         }
     }
 
@@ -398,7 +403,8 @@ class SatiTimerService : Service() {
         val state = _state.value
         android.util.Log.d(
             "SatiTimer",
-            "Creating notification for state: ${state.timerState}, remaining: ${state.remainingTime}, prep: ${state.preparationTime}",
+            "Creating notification for state: ${state.timerState}, " +
+                "remaining: ${state.remainingTime}, prep: ${state.preparationTime}",
         )
 
         val notificationIntent = Intent(this, MainActivity::class.java)
@@ -490,12 +496,6 @@ class SatiTimerService : Service() {
         } catch (e: Exception) {
             android.util.Log.e("SatiTimer", "Failed to update notification", e)
         }
-    }
-
-    private fun formatTime(seconds: Int): String {
-        val minutes = seconds / 60
-        val remainingSeconds = seconds % 60
-        return "%02d:%02d".format(minutes, remainingSeconds)
     }
 
     override fun onDestroy() {

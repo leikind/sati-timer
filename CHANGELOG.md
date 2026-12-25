@@ -18,6 +18,7 @@
 - Replace the `scripts/` folder with `bin/install-phone`, `bin/run-emulator`, `bin/test` and
   `bin/release`, and sign the release build with the upload key
 - Add unit tests for the timer and the recent durations; every build runs them first
+- Check the code with ktlint, detekt and the Compose Rules in `bin/test`
 - Build with Gradle 9.9.4, Android Gradle Plugin 9.5.3 and Kotlin 2.5.0, and update all libraries
 
 ## 1.0 - 2026-09-08

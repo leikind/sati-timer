@@ -2,6 +2,7 @@ package be.profy.satitimer.data
 
 import android.content.Context
 import android.content.SharedPreferences
+import be.profy.satitimer.core.SECONDS_PER_MINUTE
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -72,7 +73,7 @@ class MeditationRepository(
     /** Get total minutes meditated across all completed sessions */
     suspend fun getTotalMinutesMeditated(): Int {
         val totalSeconds = sessionDao.getTotalSecondsMediated() ?: 0
-        return totalSeconds / 60
+        return totalSeconds / SECONDS_PER_MINUTE
     }
 
     /** Initialize total minutes - call this on app start */

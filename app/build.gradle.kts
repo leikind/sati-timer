@@ -5,6 +5,7 @@ plugins {
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
     alias(libs.plugins.ktlint)
+    alias(libs.plugins.detekt)
 }
 
 val keystoreProperties =
@@ -85,12 +86,19 @@ dependencies {
     testImplementation(libs.junit)
 
     ktlintRuleset(libs.compose.rules.ktlint)
+    detektPlugins(libs.compose.rules.detekt)
 
     debugImplementation(libs.compose.ui.tooling)
 }
 
 ktlint {
     version.set(libs.versions.ktlint)
+}
+
+detekt {
+    buildUponDefaultConfig = true
+    config.setFrom(rootProject.file("config/detekt/detekt.yml"))
+    baseline = rootProject.file("config/detekt/baseline.xml")
 }
 
 tasks.matching { it.name in setOf("assembleDebug", "assembleRelease", "bundleRelease", "installDebug") }.configureEach {

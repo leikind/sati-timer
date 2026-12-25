@@ -1,0 +1,12 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>CyclomaticComplexMethod:MainActivity.kt$@Composable fun SatiTimerScreen( modifier: Modifier = Modifier, getTimerService: () -&gt; SatiTimerService?, )</ID>
+    <ID>LongMethod:MainActivity.kt$@Composable fun DurationPickerDialog( currentDurations: List&lt;Int&gt;, onDurationSelect: (Int) -&gt; Unit, onDismiss: () -&gt; Unit, )</ID>
+    <ID>LongMethod:MainActivity.kt$@Composable fun SatiTimerScreen( modifier: Modifier = Modifier, getTimerService: () -&gt; SatiTimerService?, )</ID>
+    <ID>LongMethod:SatiTimerService.kt$SatiTimerService$private fun createNotification(): Notification</ID>
+    <ID>TooGenericExceptionCaught:SatiTimerService.kt$SatiTimerService$e: Exception</ID>
+    <ID>TooManyFunctions:SatiTimerService.kt$SatiTimerService : Service</ID>
+  </CurrentIssues>
+</SmellBaseline>

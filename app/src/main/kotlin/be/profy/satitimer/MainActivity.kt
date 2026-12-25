@@ -77,6 +77,9 @@ import androidx.compose.ui.unit.sp
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import be.profy.satitimer.core.DEFAULT_DURATIONS
+import be.profy.satitimer.core.MINUTES_PER_DAY
+import be.profy.satitimer.core.MINUTES_PER_HOUR
+import be.profy.satitimer.core.SECONDS_PER_MINUTE
 import be.profy.satitimer.data.MeditationRepository
 import be.profy.satitimer.ui.theme.SatiTimerTheme
 import kotlinx.coroutines.delay
@@ -704,8 +707,8 @@ fun DurationPickerDialog(
 }
 
 fun formatTime(seconds: Int): String {
-    val minutes = seconds / 60
-    val remainingSeconds = seconds % 60
+    val minutes = seconds / SECONDS_PER_MINUTE
+    val remainingSeconds = seconds % SECONDS_PER_MINUTE
     return "%02d:%02d".format(minutes, remainingSeconds)
 }
 
@@ -715,9 +718,9 @@ fun formatTotalTime(
 ): String {
     if (totalMinutes == 0) return ""
 
-    val days = totalMinutes / (24 * 60)
-    val hours = (totalMinutes % (24 * 60)) / 60
-    val minutes = totalMinutes % 60
+    val days = totalMinutes / MINUTES_PER_DAY
+    val hours = (totalMinutes % MINUTES_PER_DAY) / MINUTES_PER_HOUR
+    val minutes = totalMinutes % MINUTES_PER_HOUR
 
     return buildString {
         if (days > 0) {
@@ -741,6 +744,6 @@ fun formatTotalTime(
 
 @Preview(showBackground = true)
 @Composable
-private fun SatiTimerPreview() {
+internal fun SatiTimerPreview() {
     SatiTimerTheme { SatiTimerScreen(getTimerService = { null }) }
 }

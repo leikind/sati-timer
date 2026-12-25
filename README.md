@@ -28,7 +28,17 @@ You need JDK 21 and the Android SDK with platform `android-37.2`
 This runs the unit tests first, so a failing test stops the build before you can install it. The APK
 is at `app/build/outputs/apk/debug/app-debug.apk`.
 
-Unit tests and lint: `bin/test`.
+Checks: `bin/test` runs ktlint, detekt, the unit tests and Android Lint.
+
+## Code style and checks
+
+- **ktlint** with the `ktlint_official` style and the Compose Rules checks formatting and Compose
+  usage. `./gradlew ktlintFormat` fixes most findings by itself. Settings are in `.editorconfig`.
+- **detekt** with the Compose Rules looks for code smells: long or complex functions, magic numbers,
+  swallowed exceptions. Settings are in `config/detekt/detekt.yml`. `config/detekt/baseline.xml`
+  lists the findings that existed when detekt was added; only new findings fail the check. Fix one
+  and run `./gradlew detektBaseline` to drop it from the list.
+- **Android Lint** checks Android-specific issues.
 
 ## Install on your phone
 

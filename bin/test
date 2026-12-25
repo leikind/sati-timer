@@ -2,5 +2,5 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-./gradlew -q :app:testDebugUnitTest :app:lintDebug
-echo "Unit tests and lint passed. Lint report: app/build/reports/lint-results-debug.html"
+./gradlew -q :app:ktlintCheck :app:detekt :app:testDebugUnitTest :app:lintDebug
+echo "ktlint, detekt, unit tests and Android Lint passed."

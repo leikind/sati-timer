@@ -27,7 +27,7 @@ fun sessionPosition(
     }
 }
 
-private fun secondsLeft(ms: Long): Int = ((ms + 999) / 1000).toInt()
+private fun secondsLeft(ms: Long): Int = ((ms + MS_PER_SECOND - 1) / MS_PER_SECOND).toInt()
 
 data class TimerClock(
     val startedAt: Long,
