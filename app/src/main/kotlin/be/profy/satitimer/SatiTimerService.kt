@@ -486,7 +486,7 @@ class SatiTimerService : Service() {
     super.onDestroy()
     timerJob?.cancel()
     mediaPlayer?.release()
-    wakeLock?.release()
+    if (wakeLock?.isHeld == true) wakeLock?.release()
     releaseAudioFocus()
     android.util.Log.d("SatiTimer", "Service destroyed completely")
   }

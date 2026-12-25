@@ -50,8 +50,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AddCircleOutline
 import androidx.compose.material.icons.filled.PlayArrow
@@ -83,6 +85,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -210,7 +213,6 @@ class MainActivity : ComponentActivity() {
 
   fun enterImmersiveMode() {
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-      window.setDecorFitsSystemWindows(false)
       window.insetsController?.let { controller ->
         controller.hide(
                 android.view.WindowInsets.Type.statusBars() or
@@ -232,7 +234,6 @@ class MainActivity : ComponentActivity() {
 
   fun exitImmersiveMode() {
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-      window.setDecorFitsSystemWindows(true)
       window.insetsController?.show(
               android.view.WindowInsets.Type.statusBars() or
                       android.view.WindowInsets.Type.navigationBars()
@@ -305,7 +306,7 @@ fun SatiTimerScreen(modifier: Modifier = Modifier, getTimerService: () -> SatiTi
 
   Surface(modifier = modifier.fillMaxSize(), color = Color(0xFF1A120B)) {
     Column(
-            modifier = Modifier.fillMaxSize().padding(24.dp),
+            modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
     ) {
@@ -477,8 +478,8 @@ fun SatiTimerScreen(modifier: Modifier = Modifier, getTimerService: () -> SatiTi
                           if (serviceState.timerState == TimerState.RUNNING ||
                                           serviceState.timerState == TimerState.PREPARING
                           )
-                                  context.getString(R.string.stop)
-                          else context.getString(R.string.start),
+                                  stringResource(R.string.stop)
+                          else stringResource(R.string.start),
                   modifier = Modifier.size(32.dp),
                   tint = Color(0xFF1A120B)
           )

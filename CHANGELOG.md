@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.1 - 2026-12-25
+
+- Target Android 17 (API 37); the app still runs on Android 8.0 and above
+- On tablets and unfolded foldables the app now follows the screen rotation, and the meditation
+  continues when the screen rotates
+- The screen scrolls when the window is too low to show everything
+- Fix a crash after leaving the app when no meditation is running
+- Build with Gradle 9.9.4, Android Gradle Plugin 9.5.3 and Kotlin 2.5.0, and update all libraries
+
 ## 1.0 - 2026-09-08
 
 - First version

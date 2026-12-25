@@ -19,7 +19,7 @@ This app is built for **Android 8.0+ (API level 26 and above)**.
 
 To build this project:
 
-1. Ensure you have Android SDK with API 26+ installed
+1. Ensure you have JDK 21 and the Android SDK platform 37.2 installed (`sdkmanager "platforms;android-37.2"`)
 2. Clone the repository
 3. Run: `./gradlew assembleDebug`
 4. Install: `./gradlew installDebug`
@@ -28,7 +28,7 @@ Or use the convenient scripts in `./scripts/`:
 
 ## Version
 
-Current version: **1.0** — see [CHANGELOG.md](CHANGELOG.md).
+Current version: **1.1** — see [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 
