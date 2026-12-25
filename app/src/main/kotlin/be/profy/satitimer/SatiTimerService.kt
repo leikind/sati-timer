@@ -103,6 +103,7 @@ class SatiTimerService : Service() {
     meditationRepository = MeditationRepository(this)
     createNotificationChannel()
     initializeMediaPlayer()
+    setupAudioManager()
     acquireWakeLock()
   }
 
