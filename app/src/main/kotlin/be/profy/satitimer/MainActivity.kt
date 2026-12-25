@@ -115,7 +115,6 @@ class MainActivity : ComponentActivity() {
         android.util.Log.d("SatiTimer", "MainActivity onCreate() called")
         enableEdgeToEdge()
 
-        // Request notification permission for Android 13+
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             if (ContextCompat.checkSelfPermission(this, android.Manifest.permission.POST_NOTIFICATIONS) !=
                 PackageManager.PERMISSION_GRANTED
@@ -160,8 +159,6 @@ class MainActivity : ComponentActivity() {
     override fun onStop() {
         super.onStop()
         android.util.Log.d("SatiTimer", "MainActivity onStop() called")
-        // Don't unbind service when going to background if timer is running
-        // This prevents the service from being destroyed and losing the notification
         val shouldUnbind =
             timerService?.state?.value?.let { state -> state.timerState == TimerState.STOPPED }
                 ?: true
@@ -179,7 +176,6 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         android.util.Log.d("SatiTimer", "MainActivity onResume() called")
-        // Re-enter immersive mode if timer is running
         timerService?.state?.value?.let { state ->
             if (state.timerState == TimerState.PREPARING || state.timerState == TimerState.RUNNING) {
                 enterImmersiveMode()
@@ -190,13 +186,11 @@ class MainActivity : ComponentActivity() {
     override fun onPause() {
         super.onPause()
         android.util.Log.d("SatiTimer", "MainActivity onPause() called")
-        // Exit immersive mode when app goes to background
         exitImmersiveMode()
     }
 
     override fun onDestroy() {
         android.util.Log.d("SatiTimer", "MainActivity onDestroy() called")
-        // Always unbind when activity is destroyed
         if (isBound) {
             unbindService(connection)
             isBound = false
@@ -250,7 +244,7 @@ fun SatiTimerScreen(
     modifier: Modifier = Modifier,
     getTimerService: () -> SatiTimerService?,
 ) {
-    var timeInSeconds by remember { mutableIntStateOf(60) } // Will be updated from recentDurations
+    var timeInSeconds by remember { mutableIntStateOf(60) }
     var serviceState by remember { mutableStateOf(TimerServiceState()) }
     var showDurationPicker by remember { mutableStateOf(false) }
     var showResetDialog by remember { mutableStateOf(false) }
@@ -262,20 +256,17 @@ fun SatiTimerScreen(
     val coroutineScope = rememberCoroutineScope()
     val totalMinutesMeditated by repository.totalMinutesMeditated.collectAsState(initial = 0)
 
-    // Initialize total meditation time and refresh when timer state changes
     LaunchedEffect(Unit) { repository.initializeTotalTime() }
 
-    // Set timeInSeconds to first (leftmost) recent duration when recentDurations change
     LaunchedEffect(recentDurations) {
         if (recentDurations.isNotEmpty()) {
             timeInSeconds = recentDurations.first()
         }
     }
 
-    // Refresh total time when meditation session ends
     LaunchedEffect(serviceState.timerState) {
         if (serviceState.timerState == TimerState.STOPPED) {
-            // Small delay to ensure session completion has finished
+            // The session is saved in the background, possibly after the state becomes STOPPED.
             kotlinx.coroutines.delay(500L)
             repository.initializeTotalTime()
         }
@@ -283,15 +274,12 @@ fun SatiTimerScreen(
 
     val currentGetTimerService by rememberUpdatedState(getTimerService)
 
-    // Observe service state
     LaunchedEffect(Unit) {
         while (true) {
             val service = currentGetTimerService()
             if (service != null) {
-                // Collect state from service
                 service.state.collect { state ->
                     serviceState = state
-                    // Handle immersive mode based on timer state
                     val activity = context as? MainActivity
                     activity?.let {
                         when (state.timerState) {
@@ -304,14 +292,13 @@ fun SatiTimerScreen(
                             }
 
                             else -> {
-                                // Keep current mode for PAUSED
                             }
                         }
                     }
                 }
-                break // Exit loop once we have service and start collecting
+                break
             } else {
-                delay(100L) // Wait for service to be bound
+                delay(100L)
             }
         }
     }
@@ -336,9 +323,7 @@ fun SatiTimerScreen(
         ) {
             Spacer(modifier = Modifier.height(48.dp))
 
-            // Timer Display Card with Progress
             Box(modifier = Modifier.size(280.dp), contentAlignment = Alignment.Center) {
-                // Progress visualization (only during meditation)
                 if (serviceState.timerState == TimerState.RUNNING ||
                     serviceState.timerState == TimerState.PAUSED
                 ) {
@@ -352,18 +337,16 @@ fun SatiTimerScreen(
                         val strokeWidth = 12.dp.toPx()
                         val radius = (size.minDimension - strokeWidth) / 2
 
-                        // Background circle
                         drawCircle(
                             color = Color(0xFF8B5E2D).copy(alpha = 0.3f),
                             radius = radius,
                             style = Stroke(width = strokeWidth),
                         )
 
-                        // Progress arc
                         if (progress > 0f) {
                             drawArc(
                                 color = Color(0xFFF2A93B),
-                                startAngle = -90f, // Start from top
+                                startAngle = -90f,
                                 sweepAngle = progress * 360f,
                                 useCenter = false,
                                 style = Stroke(width = strokeWidth),
@@ -372,7 +355,6 @@ fun SatiTimerScreen(
                     }
                 }
 
-                // Inner card
                 Card(
                     modifier = Modifier.size(240.dp),
                     shape = CircleShape,
@@ -389,7 +371,6 @@ fun SatiTimerScreen(
                                 textAlign = TextAlign.Center,
                             )
                         } else {
-                            // Show selected time when stopped, otherwise show remaining time
                             val displayTime =
                                 if (serviceState.timerState == TimerState.STOPPED) {
                                     timeInSeconds
@@ -409,23 +390,20 @@ fun SatiTimerScreen(
 
             Spacer(modifier = Modifier.height(48.dp))
 
-            // Time Selection Buttons - reserve space always
+            // The box stays during a meditation, so the buttons below do not move.
             Box(modifier = Modifier.height(80.dp), contentAlignment = Alignment.Center) {
                 if (serviceState.timerState == TimerState.STOPPED) {
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        // Recent duration buttons (MRU queue)
                         recentDurations.take(3).forEach { duration ->
                             TimeButton(
                                 text = "${duration / 60} min",
                                 isSelected = timeInSeconds == duration,
                                 onClick = {
                                     timeInSeconds = duration
-                                    // Duration selection only - MRU update happens when Start is pressed
                                 },
                             )
                         }
 
-                        // Add icon
                         IconButton(onClick = { showDurationPicker = true }) {
                             Icon(
                                 imageVector = Icons.Default.AddCircleOutline,
@@ -438,14 +416,12 @@ fun SatiTimerScreen(
                 }
             }
 
-            // Duration Picker Dialog
             if (showDurationPicker) {
                 DurationPickerDialog(
                     currentDurations = recentDurations,
                     onDurationSelect = { durationMinutes ->
                         val durationSeconds = durationMinutes * 60
                         timeInSeconds = durationSeconds
-                        // For new custom durations, immediately add to MRU queue
                         coroutineScope.launch { repository.addRecentDuration(durationSeconds) }
                         showDurationPicker = false
                     },
@@ -459,13 +435,11 @@ fun SatiTimerScreen(
                 when (serviceState.timerState) {
                     TimerState.STOPPED -> {
                         ControlButton(Icons.Default.PlayArrow, stringResource(R.string.start)) {
-                            // Add selected duration to MRU queue and start session tracking
                             coroutineScope.launch {
                                 repository.addRecentDuration(timeInSeconds)
                                 repository.startSession(timeInSeconds)
                             }
 
-                            // Start the service if not running, or call startTimer if already running
                             val service = getTimerService()
                             if (service == null) {
                                 val intent =
@@ -503,7 +477,6 @@ fun SatiTimerScreen(
 
             Spacer(modifier = Modifier.height(48.dp))
 
-            // Total time meditated label (bottom right corner)
             android.util.Log.d(
                 "MainActivity",
                 "Total minutes: $totalMinutesMeditated, Timer state: ${serviceState.timerState}",
@@ -522,7 +495,6 @@ fun SatiTimerScreen(
                     )
                 }
 
-                // Reset confirmation dialog
                 if (showResetDialog) {
                     AlertDialog(
                         onDismissRequest = { showResetDialog = false },
@@ -643,7 +615,6 @@ fun DurationPickerDialog(
 
                 Spacer(modifier = Modifier.height(16.dp))
 
-                // Segmented duration picker - exclude current durations
                 val allDurations = (1..90 step 1).filter { it == 1 || it % 5 == 0 }.toList()
                 val currentDurationMinutes = currentDurations.map { it / 60 }
                 val availableDurations = allDurations.filter { it !in currentDurationMinutes }

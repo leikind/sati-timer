@@ -56,7 +56,6 @@ class SatiTimerService : Service() {
 
         const val EXTRA_DURATION = "duration"
 
-        // Intent actions for broadcasts
         const val ACTION_TIMER_UPDATE = "com.example.satitimer.TIMER_UPDATE"
         const val EXTRA_TIMER_STATE = "timer_state"
         const val EXTRA_REMAINING_TIME = "remaining_time"
@@ -79,11 +78,9 @@ class SatiTimerService : Service() {
     private var timerJob: Job? = null
     private var clock = TimerClock(startedAt = 0)
 
-    // Current timer state using StateFlow
     private val _state = MutableStateFlow(TimerServiceState())
     val state: StateFlow<TimerServiceState> = _state.asStateFlow()
 
-    // Convenience properties
     private var currentState: TimerState
         get() = _state.value.timerState
         set(value) {
@@ -204,8 +201,7 @@ class SatiTimerService : Service() {
                     ).setAcceptsDelayedFocusGain(true)
                     .setOnAudioFocusChangeListener { focusChange ->
                         android.util.Log.d("SatiTimer", "Audio focus changed: $focusChange")
-                        // We don't need to handle focus changes - we just want to take focus
-                        // to pause other apps during meditation
+                        // setAcceptsDelayedFocusGain requires a listener; losing focus must not stop the timer.
                     }.build()
         }
     }
@@ -253,7 +249,6 @@ class SatiTimerService : Service() {
         clock = TimerClock(startedAt = SystemClock.elapsedRealtime())
         holdWakeLock()
 
-        // Request audio focus to pause other apps
         val audioFocusGranted = requestAudioFocus()
         android.util.Log.d("SatiTimer", "Audio focus granted: $audioFocusGranted")
 
@@ -263,7 +258,6 @@ class SatiTimerService : Service() {
             startForeground(NOTIFICATION_ID, notification)
             android.util.Log.d("SatiTimer", "Foreground service started successfully")
 
-            // Verify the notification is visible
             val notificationManager =
                 getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
             val activeNotifications = notificationManager.activeNotifications

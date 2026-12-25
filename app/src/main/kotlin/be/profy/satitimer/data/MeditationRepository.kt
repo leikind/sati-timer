@@ -19,16 +19,13 @@ class MeditationRepository(
     private val sharedPrefs: SharedPreferences =
         context.getSharedPreferences("meditation_session", Context.MODE_PRIVATE)
 
-    // Session tracking - stored in SharedPreferences to persist across instances
     companion object {
         private const val KEY_SESSION_START_TIME = "session_start_time"
     }
 
-    // Total time flow for reactive UI updates
     private val _totalMinutesMeditated = MutableStateFlow(0)
     val totalMinutesMeditated: Flow<Int> = _totalMinutesMeditated.asStateFlow()
 
-    /** Start a new meditation session - stores start time in SharedPreferences */
     fun startSession(durationSeconds: Int) {
         val startTime = System.currentTimeMillis()
         sharedPrefs.edit().putLong(KEY_SESSION_START_TIME, startTime).apply()
@@ -38,9 +35,6 @@ class MeditationRepository(
         )
     }
 
-    /**
-     * Complete the current meditation session and save to database Called when the final gong sounds
-     */
     suspend fun completeSession(actualDurationSeconds: Int) {
         val startTime = sharedPrefs.getLong(KEY_SESSION_START_TIME, 0L)
         if (startTime > 0) {
@@ -58,9 +52,8 @@ class MeditationRepository(
                 "MeditationRepository",
                 "Session completed and saved: $actualDurationSeconds seconds, startTime: $startTime",
             )
-            sharedPrefs.edit().remove(KEY_SESSION_START_TIME).apply() // Clear the stored start time
+            sharedPrefs.edit().remove(KEY_SESSION_START_TIME).apply()
 
-            // Update total time flow on main thread
             val newTotal = getTotalMinutesMeditated()
             android.util.Log.d("MeditationRepository", "Updated total time: $newTotal minutes")
             CoroutineScope(Dispatchers.Main).launch {
@@ -70,13 +63,11 @@ class MeditationRepository(
         }
     }
 
-    /** Get total minutes meditated across all completed sessions */
     suspend fun getTotalMinutesMeditated(): Int {
         val totalSeconds = sessionDao.getTotalSecondsMediated() ?: 0
         return totalSeconds / SECONDS_PER_MINUTE
     }
 
-    /** Initialize total minutes - call this on app start */
     suspend fun initializeTotalTime() {
         val initialTotal = getTotalMinutesMeditated()
         android.util.Log.d("MeditationRepository", "Initialized total time: $initialTotal minutes")
@@ -89,16 +80,12 @@ class MeditationRepository(
         }
     }
 
-    /** Get all meditation sessions ordered by most recent first */
     fun getAllSessions(): Flow<List<MeditationSession>> = sessionDao.getAllSessions()
 
-    /** Get recent meditation sessions */
     suspend fun getRecentSessions(limit: Int = 10): List<MeditationSession> = sessionDao.getRecentSessions(limit)
 
-    /** Get total number of meditation sessions completed */
     suspend fun getSessionCount(): Int = sessionDao.getSessionCount()
 
-    // Duration management (delegate to existing DurationRepository)
     val recentDurations: Flow<List<Int>> = durationRepository.recentDurations
 
     suspend fun addRecentDuration(durationSeconds: Int) {
@@ -109,12 +96,10 @@ class MeditationRepository(
         durationRepository.resetToDefaults()
     }
 
-    /** Reset all meditation data - delete all sessions and reset total time */
     suspend fun resetAllMeditationData() {
         sessionDao.deleteAllSessions()
         android.util.Log.d("MeditationRepository", "All meditation sessions deleted")
 
-        // Update total time flow to 0 on main thread
         CoroutineScope(Dispatchers.Main).launch {
             _totalMinutesMeditated.value = 0
             android.util.Log.d("MeditationRepository", "Total time reset to 0")
