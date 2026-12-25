@@ -15,7 +15,14 @@ import android.os.Binder
 import android.os.Build
 import android.os.IBinder
 import android.os.PowerManager
+import android.os.SystemClock
 import androidx.core.app.NotificationCompat
+import be.profy.satitimer.core.Finished
+import be.profy.satitimer.core.Meditating
+import be.profy.satitimer.core.PREPARATION_SECONDS
+import be.profy.satitimer.core.Preparing
+import be.profy.satitimer.core.TimerClock
+import be.profy.satitimer.core.sessionPosition
 import be.profy.satitimer.data.MeditationRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -29,7 +36,7 @@ import kotlinx.coroutines.launch
 data class TimerServiceState(
         val timerState: TimerState = TimerState.STOPPED,
         val remainingTime: Int = 1200,
-        val preparationTime: Int = 10,
+        val preparationTime: Int = PREPARATION_SECONDS,
         val totalTime: Int = 1200
 )
 
@@ -52,6 +59,8 @@ class SatiTimerService : Service() {
     const val EXTRA_REMAINING_TIME = "remaining_time"
     const val EXTRA_PREPARATION_TIME = "preparation_time"
     const val EXTRA_TOTAL_TIME = "total_time"
+
+    private const val WAKE_LOCK_MARGIN_MS = 5_000L
   }
 
   private val binder = LocalBinder()
@@ -63,6 +72,7 @@ class SatiTimerService : Service() {
 
   private val serviceScope = CoroutineScope(Dispatchers.Main + Job())
   private var timerJob: Job? = null
+  private var clock = TimerClock(startedAt = 0)
 
   // Current timer state using StateFlow
   private val _state = MutableStateFlow(TimerServiceState())
@@ -73,24 +83,6 @@ class SatiTimerService : Service() {
     get() = _state.value.timerState
     set(value) {
       _state.value = _state.value.copy(timerState = value)
-    }
-
-  private var remainingTime: Int
-    get() = _state.value.remainingTime
-    set(value) {
-      _state.value = _state.value.copy(remainingTime = value)
-    }
-
-  private var preparationTime: Int
-    get() = _state.value.preparationTime
-    set(value) {
-      _state.value = _state.value.copy(preparationTime = value)
-    }
-
-  private var totalTime: Int
-    get() = _state.value.totalTime
-    set(value) {
-      _state.value = _state.value.copy(totalTime = value)
     }
 
   inner class LocalBinder : Binder() {
@@ -178,6 +170,7 @@ class SatiTimerService : Service() {
   private fun acquireWakeLock() {
     val powerManager = getSystemService(Context.POWER_SERVICE) as PowerManager
     wakeLock = powerManager.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "SatiTimer:TimerWakeLock")
+    wakeLock?.setReferenceCounted(false)
   }
 
   private fun setupAudioManager() {
@@ -241,10 +234,10 @@ class SatiTimerService : Service() {
                     timerState = TimerState.PREPARING,
                     totalTime = durationSeconds,
                     remainingTime = durationSeconds,
-                    preparationTime = 10
+                    preparationTime = PREPARATION_SECONDS
             )
-
-    wakeLock?.acquire(((durationSeconds + 15) * 1000).toLong())
+    clock = TimerClock(startedAt = SystemClock.elapsedRealtime())
+    holdWakeLock()
 
     // Request audio focus to pause other apps
     val audioFocusGranted = requestAudioFocus()
@@ -279,7 +272,7 @@ class SatiTimerService : Service() {
             _state.value.copy(
                     timerState = TimerState.STOPPED,
                     remainingTime = _state.value.totalTime,
-                    preparationTime = 10
+                    preparationTime = PREPARATION_SECONDS
             )
 
     wakeLock?.release()
@@ -292,6 +285,8 @@ class SatiTimerService : Service() {
     android.util.Log.d("SatiTimer", "pauseTimer called, current state: $currentState")
     if (currentState == TimerState.RUNNING) {
       timerJob?.cancel()
+      clock = clock.pause(SystemClock.elapsedRealtime())
+      wakeLock?.release()
       _state.value = _state.value.copy(timerState = TimerState.PAUSED)
       updateNotification()
       android.util.Log.d("SatiTimer", "Timer paused and notification updated")
@@ -301,6 +296,8 @@ class SatiTimerService : Service() {
   fun resumeTimer() {
     android.util.Log.d("SatiTimer", "resumeTimer called, current state: $currentState")
     if (currentState == TimerState.PAUSED) {
+      clock = clock.resume(SystemClock.elapsedRealtime())
+      holdWakeLock()
       _state.value = _state.value.copy(timerState = TimerState.RUNNING)
       startTimerCountdown()
       updateNotification()
@@ -308,64 +305,58 @@ class SatiTimerService : Service() {
     }
   }
 
+  private fun holdWakeLock() {
+    val elapsedMs = clock.elapsed(SystemClock.elapsedRealtime())
+    val sessionMs = (PREPARATION_SECONDS + _state.value.totalTime) * 1000L
+    wakeLock?.acquire(sessionMs - elapsedMs + WAKE_LOCK_MARGIN_MS)
+  }
+
   private fun startTimerCountdown() {
     android.util.Log.d("SatiTimer", "startTimerCountdown called")
-    val startTime = System.currentTimeMillis()
-    val preparationDuration = _state.value.preparationTime * 1000L
-    val totalDuration = _state.value.totalTime * 1000L
+    val preparationMs = PREPARATION_SECONDS * 1000L
+    val meditationMs = _state.value.totalTime * 1000L
 
     timerJob =
             serviceScope.launch {
               while (true) {
-                val currentTime = System.currentTimeMillis()
-                val elapsedTime = currentTime - startTime
-
-                when (_state.value.timerState) {
-                  TimerState.PREPARING -> {
-                    val remainingPrepTime = ((preparationDuration - elapsedTime) / 1000).toInt()
-                    if (remainingPrepTime > 0) {
-                      _state.value = _state.value.copy(preparationTime = remainingPrepTime)
-                      updateNotification()
-                      delay(100L) // Check every 100ms for smoother updates
-                    } else {
-                      // Preparation finished - play gong and start main timer
-                      playGong()
-                      _state.value = _state.value.copy(timerState = TimerState.RUNNING)
-                      updateNotification()
-                    }
+                val elapsedMs = clock.elapsed(SystemClock.elapsedRealtime())
+                when (val position = sessionPosition(preparationMs, meditationMs, elapsedMs)) {
+                  is Preparing -> {
+                    _state.value = _state.value.copy(preparationTime = position.secondsLeft)
+                    updateNotification()
                   }
-                  TimerState.RUNNING -> {
-                    val meditationElapsed = elapsedTime - preparationDuration
-                    val remainingTime = ((totalDuration - meditationElapsed) / 1000).toInt()
-
-                    if (remainingTime > 0) {
-                      _state.value = _state.value.copy(remainingTime = remainingTime)
-                      updateNotification()
-                      delay(100L) // Check every 100ms for smoother updates
-                    } else {
-                      // Timer finished - play gong and complete session
-                      android.util.Log.d("SatiTimerService", "Timer finished, playing gong")
-                      playGong()
-                      delay(2000L) // Give time for gong to play
-
-                      // Complete the meditation session
-                      val actualDuration = _state.value.totalTime
-                      android.util.Log.d(
-                              "SatiTimerService",
-                              "Completing session with duration: $actualDuration seconds"
-                      )
-                      CoroutineScope(Dispatchers.IO).launch {
-                        meditationRepository.completeSession(actualDuration)
-                      }
-
-                      stopTimer(true) // Natural completion
-                      break
-                    }
+                  is Meditating -> {
+                    if (currentState == TimerState.PREPARING) playGong()
+                    _state.value =
+                            _state.value.copy(
+                                    timerState = TimerState.RUNNING,
+                                    remainingTime = position.secondsLeft
+                            )
+                    updateNotification()
                   }
-                  else -> break // STOPPED or PAUSED
+                  Finished -> {
+                    finishSession()
+                    break
+                  }
                 }
+                delay(100L)
               }
             }
+  }
+
+  private suspend fun finishSession() {
+    android.util.Log.d("SatiTimerService", "Timer finished, playing gong")
+    playGong()
+    delay(2000L) // Give time for gong to play
+
+    val actualDuration = _state.value.totalTime
+    android.util.Log.d(
+            "SatiTimerService",
+            "Completing session with duration: $actualDuration seconds"
+    )
+    CoroutineScope(Dispatchers.IO).launch { meditationRepository.completeSession(actualDuration) }
+
+    stopTimer(true)
   }
 
   private fun playGong() {
@@ -464,7 +455,7 @@ class SatiTimerService : Service() {
     super.onDestroy()
     timerJob?.cancel()
     mediaPlayer?.release()
-    if (wakeLock?.isHeld == true) wakeLock?.release()
+    wakeLock?.release()
     releaseAudioFocus()
     android.util.Log.d("SatiTimer", "Service destroyed completely")
   }

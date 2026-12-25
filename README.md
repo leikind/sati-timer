@@ -25,7 +25,8 @@ You need JDK 21 and the Android SDK with platform `android-37.2`
 ./gradlew assembleDebug
 ```
 
-The APK is at `app/build/outputs/apk/debug/app-debug.apk`.
+This runs the unit tests first, so a failing test stops the build before you can install it. The APK
+is at `app/build/outputs/apk/debug/app-debug.apk`.
 
 Unit tests and lint: `bin/test`.
 
@@ -61,10 +62,16 @@ It uses the emulator that is already running, or starts the AVD you name (defaul
 bin/release
 ```
 
-It builds `app/build/outputs/bundle/release/app-release.aab`, signed with your upload key. The first
-time, it explains how to create the key and a `keystore.properties` file pointing to it. Git ignores
-that file and any `*.jks`; keep the key and its passwords safe and outside the project. Raise
-`versionCode` in `app/build.gradle.kts` before each upload.
+It runs the tests and builds `app/build/outputs/bundle/release/app-release.aab`, signed with your
+upload key. The first time, it explains how to create the key and a `keystore.properties` file
+pointing to it. Git ignores that file and any `*.jks`; keep the key and its passwords safe and
+outside the project. Raise `versionCode` in `app/build.gradle.kts` before each upload.
+
+## Code
+
+The timer calculation and the list of recent durations are in `core/`: pure Kotlin, no Android, and
+unit tested in `app/src/test`. `SatiTimerService` reads the clock, `SystemClock.elapsedRealtime()`,
+and shows the result.
 
 ## Version
 

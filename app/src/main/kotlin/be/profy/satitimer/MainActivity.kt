@@ -73,6 +73,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import be.profy.satitimer.core.DEFAULT_DURATIONS
 import be.profy.satitimer.data.MeditationRepository
 import be.profy.satitimer.ui.theme.SatiTimerTheme
 import kotlinx.coroutines.delay
@@ -241,7 +242,7 @@ fun SatiTimerScreen(modifier: Modifier = Modifier, getTimerService: () -> SatiTi
 
   val context = LocalContext.current
   val repository = remember { MeditationRepository(context) }
-  val recentDurations by repository.recentDurations.collectAsState(initial = listOf(60, 1200, 1800))
+  val recentDurations by repository.recentDurations.collectAsState(initial = DEFAULT_DURATIONS)
   val coroutineScope = rememberCoroutineScope()
   val totalMinutesMeditated by repository.totalMinutesMeditated.collectAsState(initial = 0)
 

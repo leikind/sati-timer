@@ -23,8 +23,6 @@ android {
     targetSdk = 37
     versionCode = 2
     versionName = "1.1"
-
-    testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }
 
   signingConfigs {
@@ -83,11 +81,10 @@ dependencies {
   implementation(libs.androidx.navigation.compose)
 
   testImplementation(libs.junit)
-  androidTestImplementation(libs.androidx.junit)
-  androidTestImplementation(libs.androidx.espresso.core)
-  androidTestImplementation(platform(libs.compose.bom))
-  androidTestImplementation(libs.compose.ui.test.junit4)
 
   debugImplementation(libs.compose.ui.tooling)
-  debugImplementation(libs.compose.ui.test.manifest)
+}
+
+tasks.matching { it.name in setOf("assembleDebug", "assembleRelease", "bundleRelease", "installDebug") }.configureEach {
+  dependsOn("testDebugUnitTest")
 }
