@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+if [[ ! -f keystore.properties ]]; then
+  cat >&2 <<'MSG'
+No keystore.properties found. Google Play needs the App Bundle signed with your upload key.
+
+1. Create the upload key once, outside the project, and keep it and its passwords safe:
+     mkdir -p ~/.android-keys
+     keytool -genkeypair -v -keystore ~/.android-keys/profy-upload.jks \
+       -keyalg RSA -keysize 4096 -validity 10000 -alias upload
+2. Create keystore.properties in the project root (Git ignores it):
+     storeFile=~/.android-keys/profy-upload.jks
+     storePassword=...
+     keyAlias=upload
+     keyPassword=...
+MSG
+  exit 1
+fi
+
+version_code="$(sed -n 's/^ *versionCode = //p' app/build.gradle.kts)"
+version_name="$(sed -n 's/^ *versionName = "\(.*\)"/\1/p' app/build.gradle.kts)"
+
+./gradlew -q :app:bundleRelease
+
+echo "Built app/build/outputs/bundle/release/app-release.aab (versionName $version_name, versionCode $version_code)."
+echo "Google Play refuses a versionCode it has already seen: raise it in app/build.gradle.kts before the next upload."

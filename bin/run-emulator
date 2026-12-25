@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+if [[ -z "$sdk" && -f local.properties ]]; then
+  sdk="$(sed -n 's/^sdk\.dir=//p' local.properties)"
+fi
+[[ -n "$sdk" ]] || { echo "Android SDK not found: set ANDROID_HOME" >&2; exit 1; }
+adb="$sdk/platform-tools/adb"
+emulator="$sdk/emulator/emulator"
+
+running="$("$adb" devices | awk '$1 ~ /^emulator-/ && $2 == "device" {print $1; exit}')"
+if [[ -z "$running" ]]; then
+  avd="${1:-$("$emulator" -list-avds | head -n 1)}"
+  [[ -n "$avd" ]] || { echo "No AVD found. Create one in Android Studio or with avdmanager." >&2; exit 1; }
+  echo "Starting emulator $avd"
+  nohup "$emulator" -avd "$avd" -no-boot-anim >/dev/null 2>&1 &
+  until running="$("$adb" devices | awk '$1 ~ /^emulator-/ {print $1; exit}')"; [[ -n "$running" ]]; do sleep 1; done
+fi
+
+echo "Waiting for $running to boot"
+"$adb" -s "$running" wait-for-device
+until [[ "$("$adb" -s "$running" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" == "1" ]]; do sleep 2; done
+
+ANDROID_SERIAL="$running" ./gradlew -q :app:installDebug
+"$adb" -s "$running" shell am start -n be.profy.satitimer/.MainActivity >/dev/null
+echo "Running on $running."

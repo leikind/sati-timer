@@ -1,3 +1,0 @@
-#!/bin/bash
-# Clean build artifacts
-./gradlew clean

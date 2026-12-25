@@ -1,3 +1,0 @@
-#!/bin/bash
-# Run unit tests
-./gradlew test

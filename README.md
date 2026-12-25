@@ -15,16 +15,56 @@ Sati Timer is a minimalist meditation app designed to provide a peaceful and dis
 
 This app is built for **Android 8.0+ (API level 26 and above)**.
 
-## Building
+## Build
 
-To build this project:
+You need JDK 21 and the Android SDK with platform `android-37.2`
+(`sdkmanager "platforms;android-37.2"`). Set `ANDROID_HOME`, or write `sdk.dir=...` in
+`local.properties`.
 
-1. Ensure you have JDK 21 and the Android SDK platform 37.2 installed (`sdkmanager "platforms;android-37.2"`)
-2. Clone the repository
-3. Run: `./gradlew assembleDebug`
-4. Install: `./gradlew installDebug`
+```sh
+./gradlew assembleDebug
+```
 
-Or use the convenient scripts in `./scripts/`:
+The APK is at `app/build/outputs/apk/debug/app-debug.apk`.
+
+Unit tests and lint: `bin/test`.
+
+## Install on your phone
+
+1. On the phone, turn on Developer options (Settings › About phone › tap Build number 7 times),
+   then turn on USB debugging in Settings › System › Developer options.
+2. Connect the phone with USB and accept the prompt on the phone. `adb devices` must list it.
+3. Install, or update over an older version, and start the app:
+
+   ```sh
+   bin/install-phone
+   ```
+
+   With more than one phone connected, pass its serial from `adb devices`:
+   `bin/install-phone <serial>`.
+
+Installing over the old version keeps your durations and total meditation time. Uninstalling the app
+deletes them.
+
+## Run in the emulator
+
+```sh
+bin/run-emulator [avd-name]
+```
+
+It uses the emulator that is already running, or starts the AVD you name (default: the first one in
+`emulator -list-avds`), waits for it to boot, then builds, installs and starts the app.
+
+## Release for Google Play
+
+```sh
+bin/release
+```
+
+It builds `app/build/outputs/bundle/release/app-release.aab`, signed with your upload key. The first
+time, it explains how to create the key and a `keystore.properties` file pointing to it. Git ignores
+that file and any `*.jks`; keep the key and its passwords safe and outside the project. Raise
+`versionCode` in `app/build.gradle.kts` before each upload.
 
 ## Version
 

@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+./gradlew -q :app:testDebugUnitTest :app:lintDebug
+echo "Unit tests and lint passed. Lint report: app/build/reports/lint-results-debug.html"

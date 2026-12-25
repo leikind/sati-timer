@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+if [[ -z "$sdk" && -f local.properties ]]; then
+  sdk="$(sed -n 's/^sdk\.dir=//p' local.properties)"
+fi
+adb="${sdk:+$sdk/platform-tools/}adb"
+command -v "$adb" >/dev/null || { echo "adb not found: set ANDROID_HOME" >&2; exit 1; }
+
+phones=()
+while read -r serial state; do
+  [[ "$state" == "device" && "$serial" != emulator-* ]] && phones+=("$serial")
+done < <("$adb" devices | tail -n +2)
+
+if [[ $# -ge 1 ]]; then
+  serial="$1"
+elif [[ ${#phones[@]} -eq 1 ]]; then
+  serial="${phones[0]}"
+elif [[ ${#phones[@]} -eq 0 ]]; then
+  echo "No phone found. Connect it with USB, turn on USB debugging and accept the prompt on the phone." >&2
+  "$adb" devices >&2
+  exit 1
+else
+  echo "More than one phone connected. Run: $0 <serial>, with one of: ${phones[*]}" >&2
+  exit 1
+fi
+
+echo "Installing on $serial"
+ANDROID_SERIAL="$serial" ./gradlew -q :app:installDebug
+"$adb" -s "$serial" shell am start -n be.profy.satitimer/.MainActivity >/dev/null
+echo "Installed and started."
